@@ -7,8 +7,8 @@ application code (the write path):
   - ``batch_ingest_runs`` — POST many runs+patches in one go
 
 The read-side (``read_run``, ``list_runs``, ``read_project``) lives in the
-native tracebility client — the LangSmith read API has a different
-shape than tracebility's and we don't want to silently misrepresent
+native langprobe client — the LangSmith read API has a different
+shape than langprobe's and we don't want to silently misrepresent
 results.
 
 Configuration honors LangSmith env vars so an existing setup migrates
@@ -61,7 +61,7 @@ class Client:
     """LangSmith-compat client.
 
     Args:
-        api_url: tracebility ingest-api base URL. Falls back to
+        api_url: langprobe ingest-api base URL. Falls back to
             ``LANGSMITH_ENDPOINT`` / ``LANGCHAIN_ENDPOINT`` and finally
             ``http://localhost:7080``.
         api_key: Bearer token; LangSmith's per-org / per-project key.
@@ -211,7 +211,7 @@ class Client:
         """POST /runs/batch — bulk create + update.
 
         ``pre_sampled`` is accepted for signature compatibility but
-        ignored: tracebility's sampling lives on the server-side
+        ignored: langprobe's sampling lives on the server-side
         workspace settings, not the SDK.
         """
         del pre_sampled  # honored on the server, not the client
@@ -242,7 +242,7 @@ class Client:
     def _default_headers(self) -> dict[str, str]:
         headers = {
             "content-type": "application/json",
-            "user-agent": "tracebility-langsmith/0.0.1",
+            "user-agent": "langprobe-langsmith/0.0.1",
         }
         if self._api_key:
             headers["authorization"] = f"Bearer {self._api_key}"
@@ -265,7 +265,7 @@ class Client:
             # ``LangSmithError``; we use ``httpx.HTTPStatusError`` so
             # callers don't have to import a vendor exception type.
             raise httpx.HTTPStatusError(
-                f"tracebility ingest returned {resp.status_code}: {resp.text[:200]}",
+                f"langprobe ingest returned {resp.status_code}: {resp.text[:200]}",
                 request=resp.request,
                 response=resp,
             )

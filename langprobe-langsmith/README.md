@@ -1,7 +1,7 @@
-# tracebility-langsmith
+# langprobe-langsmith
 
 Drop-in Python adapter that lets LangSmith-style code post to a
-self-hosted **tracebility** ingest host. Same `Client` and `traceable`
+self-hosted **langprobe** ingest host. Same `Client` and `traceable`
 surface; different backend.
 
 > Nominative fair use only. This package is not affiliated with or
@@ -11,14 +11,14 @@ surface; different backend.
 ## Install
 
 ```bash
-pip install tracebility-langsmith
+pip install langprobe-langsmith
 ```
 
 ## Migrate
 
 ```diff
 - from langsmith import Client, traceable
-+ from tracebility_langsmith import Client, traceable
++ from langprobe_langsmith import Client, traceable
 ```
 
 That is the whole change.
@@ -30,8 +30,8 @@ client, so existing deployments migrate without code changes:
 
 | Env var | Purpose |
 |---|---|
-| `LANGSMITH_ENDPOINT` (or `LANGCHAIN_ENDPOINT`) | tracebility ingest host, e.g. `https://traces.your-host` |
-| `LANGSMITH_API_KEY` (or `LANGCHAIN_API_KEY`)  | bearer token (tracebility ingest key) |
+| `LANGSMITH_ENDPOINT` (or `LANGCHAIN_ENDPOINT`) | langprobe ingest host, e.g. `https://traces.your-host` |
+| `LANGSMITH_API_KEY` (or `LANGCHAIN_API_KEY`)  | bearer token (langprobe ingest key) |
 | `LANGSMITH_PROJECT` (or `LANGCHAIN_PROJECT`)  | default project name |
 
 Constructor arguments override env.
@@ -39,7 +39,7 @@ Constructor arguments override env.
 ## Use
 
 ```python
-from tracebility_langsmith import Client, traceable
+from langprobe_langsmith import Client, traceable
 
 client = Client()  # picks up env, or pass args explicitly
 
@@ -59,24 +59,24 @@ Nested `@traceable` calls form a tree via a `ContextVar` that threads
 ## Auto-tracing vendor SDKs
 
 Hand the wrapper your existing OpenAI / Anthropic client and every
-call emits one tracebility run with prompt + completion + token
+call emits one langprobe run with prompt + completion + token
 usage:
 
 ```python
 from openai import OpenAI
-from tracebility_langsmith import wrap_openai
+from langprobe_langsmith import wrap_openai
 
 client = wrap_openai(OpenAI())
 client.chat.completions.create(
     model="gpt-4o-mini",
     messages=[{"role": "user", "content": "hi"}],
 )
-# → one tracebility run per call (model, messages, tokens, output)
+# → one langprobe run per call (model, messages, tokens, output)
 ```
 
 ```python
 from anthropic import Anthropic
-from tracebility_langsmith import wrap_anthropic
+from langprobe_langsmith import wrap_anthropic
 
 client = wrap_anthropic(Anthropic())
 client.messages.create(
@@ -104,8 +104,8 @@ application code:
   vendor SDK call with one run per invocation
 
 The read-side (`read_run`, `list_runs`, `read_project`) is intentionally
-**not** implemented. tracebility's read API has a different shape; use
-the native tracebility Python SDK for queries.
+**not** implemented. langprobe's read API has a different shape; use
+the native langprobe Python SDK for queries.
 
 ## Why "shim", not "drop-in replacement"
 
@@ -113,8 +113,8 @@ Two reasons:
 
 1. **Legal.** We can describe our shape as *compatible with* LangSmith;
    we cannot ship a package named `langsmith` on PyPI. The package
-   name is `tracebility-langsmith`. Imports use
-   `tracebility_langsmith`. One import line changes.
+   name is `langprobe-langsmith`. Imports use
+   `langprobe_langsmith`. One import line changes.
 2. **Honest surface.** We implement the write API faithfully. The read
-   API is left to tracebility's native SDK because the surfaces
+   API is left to langprobe's native SDK because the surfaces
    meaningfully differ — pretending otherwise would mask bugs.

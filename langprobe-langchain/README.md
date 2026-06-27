@@ -1,29 +1,29 @@
-# tracebility-langchain
+# langprobe-langchain
 
-LangChain / LangGraph callback bridge for tracebility. Drop the
+LangChain / LangGraph callback bridge for langprobe. Drop the
 handler into a runnable's config and every callback event becomes a
-tracebility trace — no `@traceable` rewrites required.
+langprobe trace — no `@traceable` rewrites required.
 
 ## Install
 
 ```bash
-pip install tracebility-langchain
+pip install langprobe-langchain
 ```
 
 ## Use
 
 ```python
 from langchain_openai import ChatOpenAI
-from tracebility_langchain import TracebilityCallbackHandler
+from langprobe_langchain import LangprobeCallbackHandler
 
-handler = TracebilityCallbackHandler()  # picks up TRACEBILITY_INGEST_URL/KEY
+handler = LangprobeCallbackHandler()  # picks up LANGPROBE_INGEST_URL/KEY
 
 llm = ChatOpenAI(model="gpt-4o-mini")
 result = llm.invoke(
     [{"role": "user", "content": "hi"}],
     config={"callbacks": [handler]},
 )
-# → one tracebility run with one llm-kind span, posted to ingest-api
+# → one langprobe run with one llm-kind span, posted to ingest-api
 ```
 
 For LangGraph, pass the same handler in the node's config — LangGraph
@@ -40,7 +40,7 @@ stable `run_id` and (sometimes) a `parent_run_id`. The handler:
    keyed by the top-level run id.
 2. Updates the matching node on `on_*_end` with outputs / wall time.
 3. When the **root** node ends, the entire tree flushes as one
-   tracebility ingest envelope: the root becomes a `run`, every
+   langprobe ingest envelope: the root becomes a `run`, every
    nested node becomes a `span` under it.
 
 Concurrency is fine — the tree dict is guarded by a lock.

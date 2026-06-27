@@ -2,12 +2,12 @@
 
 This is the lower-level surface. For the common case ("decorate a
 function and capture inputs/outputs"), use ``trace`` / ``span`` from
-``tracebility.trace``.
+``langprobe.trace``.
 
 Configuration env vars:
 
-  TRACEBILITY_INGEST_URL  → e.g. https://traces.example.com
-  TRACEBILITY_INGEST_KEY  → bearer token (the ingest API key)
+  LANGPROBE_INGEST_URL  → e.g. https://traces.example.com
+  LANGPROBE_INGEST_KEY  → bearer token (the ingest API key)
 """
 
 from __future__ import annotations
@@ -43,11 +43,11 @@ class IngestClient:
     ) -> None:
         url = (
             api_url
-            or env_first("TRACEBILITY_INGEST_URL", "LANGSMITH_ENDPOINT")
+            or env_first("LANGPROBE_INGEST_URL", "LANGSMITH_ENDPOINT")
             or "http://localhost:7080"
         )
         key = api_key or env_first(
-            "TRACEBILITY_INGEST_KEY", "LANGSMITH_API_KEY"
+            "LANGPROBE_INGEST_KEY", "LANGSMITH_API_KEY"
         )
         self._http = HTTP(
             base_url=url, api_key=key, timeout=timeout, client=http_client
@@ -61,7 +61,7 @@ class IngestClient:
         """POST /v1/runs — submit one batch envelope.
 
         Returns the IngestAck the server emits. Raises
-        ``TracebilityHTTPError`` on non-2xx.
+        ``LangprobeHTTPError`` on non-2xx.
         """
         body = to_jsonable(batch)
         return self._http.post("/v1/runs", body)
@@ -86,7 +86,7 @@ class IngestClient:
         batch = {
             "runs": [_normalize_dict(run)],
             "spans": [],
-            "sdk": "tracebility-py",
+            "sdk": "langprobe-py",
             "sdk_version": "0.0.1",
             "schema_version": 1,
         }

@@ -55,7 +55,7 @@ class IngestRun:
     kind: str
     parent_run_id: UUID | str | None = None
     status: str = "ok"
-    sdk: str = "tracebility-py"
+    sdk: str = "langprobe-py"
     start_time: datetime = field(default_factory=_now)
     end_time: datetime | None = None
     inputs: str | None = None
@@ -79,6 +79,6 @@ class IngestBatch:
 
     runs: list[IngestRun] = field(default_factory=list)
     spans: list[IngestSpan] = field(default_factory=list)
-    sdk: str = "tracebility-py"
+    sdk: str = "langprobe-py"
     sdk_version: str = "0.0.1"
     schema_version: int = 1

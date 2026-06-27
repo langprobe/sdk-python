@@ -1,6 +1,6 @@
-# tracebility — native Python SDK
+# langprobe — native Python SDK
 
-Tracebility-shaped Python client for the self-hosted tracebility
+Langprobe-shaped Python client for the self-hosted langprobe
 platform. Two surfaces:
 
 - **Ingest** (write): post traces to ingest-api.
@@ -9,31 +9,31 @@ platform. Two surfaces:
   and playground sessions.
 
 For LangSmith-compatible callers, use the sibling package
-[`tracebility-langsmith-shim`](../sdk-python). This package is the
-tracebility-native surface — different naming, different ergonomics,
+[`langprobe-langsmith-shim`](../sdk-python). This package is the
+langprobe-native surface — different naming, different ergonomics,
 no LangSmith concepts leak into the API.
 
 ## Install
 
 ```bash
-pip install tracebility
+pip install langprobe
 ```
 
 ## Configure
 
 | Env var | Purpose |
 |---|---|
-| `TRACEBILITY_INGEST_URL` | ingest-api host |
-| `TRACEBILITY_INGEST_KEY` | bearer token for ingest |
-| `TRACEBILITY_API_URL`    | control-plane API host |
-| `TRACEBILITY_API_KEY`    | bearer token for control |
+| `LANGPROBE_INGEST_URL` | ingest-api host |
+| `LANGPROBE_INGEST_KEY` | bearer token for ingest |
+| `LANGPROBE_API_URL`    | control-plane API host |
+| `LANGPROBE_API_KEY`    | bearer token for control |
 
 Constructor args override env.
 
 ## Trace your code
 
 ```python
-from tracebility import trace, span
+from langprobe import trace, span
 
 @trace(kind="agent", name="customer.support")
 def handle(query: str) -> str:
@@ -49,7 +49,7 @@ def handle(query: str) -> str:
     return answer
 
 handle("how do I reset my password?")
-# → one tracebility run with two spans, posted to ingest-api
+# → one langprobe run with two spans, posted to ingest-api
 ```
 
 `trace` and `span` thread `run_id` / `parent_span_id` through a
@@ -58,9 +58,9 @@ ContextVar so nested calls form a tree.
 ## Read from the control plane
 
 ```python
-from tracebility import TracebilityClient
+from langprobe import LangprobeClient
 
-client = TracebilityClient(project_id="prj_...")
+client = LangprobeClient(project_id="prj_...")
 
 # Recent runs (with the same filter knobs as /runs)
 runs = client.runs.list(status="error", window_seconds=3600, limit=20)
@@ -92,7 +92,7 @@ session = client.playground.run(
 - Methods return raw dicts (the server's pydantic JSON shape). We
   intentionally don't impose a parallel typed model — the wire shape
   evolves and a generated client would slow that down.
-- HTTP errors raise `tracebility.TracebilityHTTPError` with
+- HTTP errors raise `langprobe.LangprobeHTTPError` with
   `.status_code` / `.body` / `.url`.
-- `TracebilityClient`, `IngestClient`, and `ControlClient` are all
+- `LangprobeClient`, `IngestClient`, and `ControlClient` are all
   context managers; `.close()` releases the underlying httpx pool.

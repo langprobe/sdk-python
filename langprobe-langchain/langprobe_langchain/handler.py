@@ -1,4 +1,4 @@
-"""TracebilityCallbackHandler — LangChain → tracebility bridge.
+"""LangprobeCallbackHandler — LangChain → langprobe bridge.
 
 LangChain emits callback events with stable shapes:
 
@@ -8,11 +8,11 @@ LangChain emits callback events with stable shapes:
   - on_retriever_start / on_retriever_end / on_retriever_error
 
 Each event carries a ``run_id`` and (sometimes) a ``parent_run_id``;
-LangChain owns the tree topology. We translate those into tracebility
+LangChain owns the tree topology. We translate those into langprobe
 ingest envelopes:
 
   - The first node we see in a tree (parent_run_id is None) becomes
-    a `run` in tracebility's sense.
+    a `run` in langprobe's sense.
   - All nested events become `spans` under that run.
 
 Because LangChain's `run_id` is a UUID we can use it as both
@@ -45,9 +45,9 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID
 
-from tracebility import IngestClient, IngestRun, IngestSpan
+from langprobe import IngestClient, IngestRun, IngestSpan
 
-log = logging.getLogger("tracebility.langchain")
+log = logging.getLogger("langprobe.langchain")
 
 
 def _now() -> datetime:
@@ -90,11 +90,11 @@ class _Tree:
     nodes: dict[str, _NodeRecord] = field(default_factory=dict)
 
 
-class TracebilityCallbackHandler:
+class LangprobeCallbackHandler:
     """Drop-in callback handler for LangChain / LangGraph.
 
     Args:
-        project_id: tracebility project the runs belong to. The
+        project_id: langprobe project the runs belong to. The
             ingest-api uses the API key for tenancy; the project_id
             is recorded as metadata so the read-side filtering works.
             Optional if your ingest key is already project-scoped.
@@ -342,7 +342,7 @@ class TracebilityCallbackHandler:
             self._ingest.submit_run(run)
         except Exception as exc:  # noqa: BLE001 — telemetry must never crash callers
             log.warning(
-                "tracebility ingest failed",
+                "langprobe ingest failed",
                 extra={"run_id": tree.root_id, "error": str(exc)},
             )
 

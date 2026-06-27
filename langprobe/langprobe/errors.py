@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 
-class TracebilityError(Exception):
-    """Base class for all tracebility SDK errors."""
+class LangprobeError(Exception):
+    """Base class for all langprobe SDK errors."""
 
 
-class TracebilityHTTPError(TracebilityError):
-    """An HTTP request to a tracebility endpoint returned a non-2xx response."""
+class LangprobeHTTPError(LangprobeError):
+    """An HTTP request to a langprobe endpoint returned a non-2xx response."""
 
     def __init__(self, status_code: int, body: str, url: str) -> None:
         super().__init__(f"{status_code} from {url}: {body[:200]}")

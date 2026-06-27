@@ -1,10 +1,10 @@
 [project]
-name = "tracebility-langsmith"
+name = "langprobe-langsmith"
 version = "0.0.1"
-description = "Drop-in compat shim that lets LangSmith-style code (Client + traceable) post to a tracebility ingest host. Nominative fair use only; not affiliated with LangChain Inc."
+description = "Drop-in compat shim that lets LangSmith-style code (Client + traceable) post to a langprobe ingest host. Nominative fair use only; not affiliated with LangChain Inc."
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
-authors = [{ name = "tracebility contributors" }]
+authors = [{ name = "langprobe contributors" }]
 keywords = ["llm", "observability", "tracing", "langsmith", "compat"]
 
 dependencies = [
@@ -22,4 +22,4 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["tracebility_langsmith"]
+packages = ["langprobe_langsmith"]
