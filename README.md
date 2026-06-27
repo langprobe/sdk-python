@@ -1,28 +1,28 @@
-# tracebility — Python SDKs
+# langprobe — Python SDKs
 
-Open-source Python SDKs for [tracebility](https://github.com/tracebility-ai/tracebility), the self-hosted LLM observability + eval-rigor + agent-replay platform.
+Open-source Python SDKs for [langprobe](https://github.com/langprobe/langprobe), the self-hosted LLM observability + eval-rigor + agent-replay platform.
 
 ## What's in here
 
 | Package | Install | What it is |
 |---|---|---|
-| **`tracebility`** | `pip install tracebility` | Native SDK. The canonical surface — `IngestClient` + `ControlClient`, `@trace` decorator, `with span()` context manager. Use this for new code. |
-| **`tracebility-langsmith`** | `pip install tracebility-langsmith` | Drop-in compat shim for the `langsmith` package. One-line import migration: `from langsmith import Client, traceable` → `from tracebility_langsmith import Client, traceable`. Same call shapes, same decorators. |
-| **`tracebility-langchain`** | `pip install tracebility-langchain` | LangChain / LangGraph callback bridge. `TracebilityCallbackHandler` you pass to `Runnable.invoke(..., config={"callbacks": [...]})`. Tree-aware, thread-safe. |
+| **`langprobe`** | `pip install langprobe` | Native SDK. The canonical surface — `IngestClient` + `ControlClient`, `@trace` decorator, `with span()` context manager. Use this for new code. |
+| **`langprobe-langsmith`** | `pip install langprobe-langsmith` | Drop-in compat shim for the `langsmith` package. One-line import migration: `from langsmith import Client, traceable` → `from langprobe_langsmith import Client, traceable`. Same call shapes, same decorators. |
+| **`langprobe-langchain`** | `pip install langprobe-langchain` | LangChain / LangGraph callback bridge. `LangprobeCallbackHandler` you pass to `Runnable.invoke(..., config={"callbacks": [...]})`. Tree-aware, thread-safe. |
 
 All three are independent: install only what you need.
 
 ## Quick start (native)
 
 ```bash
-pip install tracebility
+pip install langprobe
 ```
 
 ```python
-from tracebility import TracebilityClient, trace
+from langprobe import LangprobeClient, trace
 
-client = TracebilityClient(
-    endpoint="https://your-tracebility.example.com",
+client = LangprobeClient(
+    endpoint="https://your-langprobe.example.com",
     api_key="tb_...",
 )
 
@@ -37,19 +37,19 @@ def my_agent(prompt: str) -> str:
 Java, Go, Rust, .NET, Ruby, etc. should send traces via OpenTelemetry directly:
 
 ```bash
-OTEL_EXPORTER_OTLP_ENDPOINT=https://your-tracebility.example.com/v1/traces
+OTEL_EXPORTER_OTLP_ENDPOINT=https://your-langprobe.example.com/v1/traces
 ```
 
-The tracebility ingest accepts OTLP HTTP/JSON and translates OpenInference + OTel GenAI semantic conventions to native runs/spans automatically. No SDK required in those languages.
+The langprobe ingest accepts OTLP HTTP/JSON and translates OpenInference + OTel GenAI semantic conventions to native runs/spans automatically. No SDK required in those languages.
 
 ## Compatibility matrix
 
 | Source | What to install |
 |---|---|
-| New code | `tracebility` |
-| Existing LangSmith code | `tracebility-langsmith` (one-line import change) |
-| LangChain / LangGraph apps | `tracebility-langchain` (drop in a callback handler) |
-| Other Python frameworks | `tracebility` + manual instrumentation |
+| New code | `langprobe` |
+| Existing LangSmith code | `langprobe-langsmith` (one-line import change) |
+| LangChain / LangGraph apps | `langprobe-langchain` (drop in a callback handler) |
+| Other Python frameworks | `langprobe` + manual instrumentation |
 
 ## License
 
@@ -60,7 +60,7 @@ Apache-2.0. See [LICENSE](./LICENSE).
 PRs welcome. Each package has its own `pyproject.toml`; develop locally with:
 
 ```bash
-cd tracebility           # or tracebility-langsmith / tracebility-langchain
+cd langprobe           # or langprobe-langsmith / langprobe-langchain
 pip install -e ".[dev]"
 pytest
 ```

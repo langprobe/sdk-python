@@ -2,7 +2,7 @@
 
 Thin wrapper over ``httpx.Client`` so test injection is one
 ``http_client=...`` constructor arg. We never swallow non-2xx
-responses — they raise ``TracebilityHTTPError`` so callers can
+responses — they raise ``LangprobeHTTPError`` so callers can
 react.
 """
 
@@ -13,7 +13,7 @@ from typing import Any, Mapping
 
 import httpx
 
-from .errors import TracebilityHTTPError
+from .errors import LangprobeHTTPError
 
 
 def env_first(*names: str) -> str | None:
@@ -43,7 +43,7 @@ class HTTP:
         api_key: str | None,
         timeout: float = 10.0,
         client: httpx.Client | None = None,
-        user_agent: str = "tracebility-py/0.0.1",
+        user_agent: str = "langprobe-py/0.0.1",
     ) -> None:
         self._base_url = normalize_host(base_url)
         self._api_key = api_key
@@ -78,11 +78,11 @@ class HTTP:
     def delete(self, path: str) -> None:
         resp = self._client.delete(path)
         if resp.status_code >= 400 and resp.status_code != 404:
-            raise TracebilityHTTPError(resp.status_code, resp.text, str(resp.request.url))
+            raise LangprobeHTTPError(resp.status_code, resp.text, str(resp.request.url))
 
     def _unwrap(self, resp: httpx.Response) -> Any:
         if resp.status_code >= 400:
-            raise TracebilityHTTPError(resp.status_code, resp.text, str(resp.request.url))
+            raise LangprobeHTTPError(resp.status_code, resp.text, str(resp.request.url))
         if resp.status_code == 204 or not resp.content:
             return None
         try:

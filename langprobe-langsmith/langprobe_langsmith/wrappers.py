@@ -1,7 +1,7 @@
 """``wrap_openai`` / ``wrap_anthropic`` — auto-tracing client wrappers.
 
 The pattern is: hand us a vendor SDK client, get back a proxy that
-intercepts the call methods we care about and emits one tracebility
+intercepts the call methods we care about and emits one langprobe
 run per invocation. Everything else passes through unchanged so the
 caller's existing code keeps working.
 
@@ -227,27 +227,27 @@ class _OpenAIProxy(_Proxy):
     }
 
 
-def wrap_openai(client: Any, *, tracebility_client: Client | None = None) -> Any:
+def wrap_openai(client: Any, *, langprobe_client: Client | None = None) -> Any:
     """Wrap an OpenAI client so chat-completion calls auto-trace.
 
     Usage::
 
         from openai import OpenAI
-        from tracebility_langsmith import wrap_openai
+        from langprobe_langsmith import wrap_openai
 
         client = wrap_openai(OpenAI())
         client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[{"role": "user", "content": "hi"}],
         )
-        # → one tracebility run per invocation
+        # → one langprobe run per invocation
 
     Anything we don't intercept is delegated transparently. The proxy
     is duck-typed; you can pass an AsyncOpenAI in v1, but only sync
     methods on the chat.completions path are traced (async coverage
     arrives in the next iteration).
     """
-    return _OpenAIProxy(client, tracebility_client)
+    return _OpenAIProxy(client, langprobe_client)
 
 
 # ---------------------------------------------------------------------------
@@ -337,13 +337,13 @@ class _AnthropicProxy(_Proxy):
     }
 
 
-def wrap_anthropic(client: Any, *, tracebility_client: Client | None = None) -> Any:
+def wrap_anthropic(client: Any, *, langprobe_client: Client | None = None) -> Any:
     """Wrap an Anthropic client so messages.create calls auto-trace.
 
     Usage::
 
         from anthropic import Anthropic
-        from tracebility_langsmith import wrap_anthropic
+        from langprobe_langsmith import wrap_anthropic
 
         client = wrap_anthropic(Anthropic())
         client.messages.create(
@@ -351,10 +351,10 @@ def wrap_anthropic(client: Any, *, tracebility_client: Client | None = None) -> 
             max_tokens=512,
             messages=[{"role": "user", "content": "hi"}],
         )
-        # → one tracebility run per invocation
+        # → one langprobe run per invocation
 
     Same proxy mechanics as ``wrap_openai``; we don't import anthropic
     at module load, so the shim stays installable without the vendor
     SDK as a transitive dep.
     """
-    return _AnthropicProxy(client, tracebility_client)
+    return _AnthropicProxy(client, langprobe_client)

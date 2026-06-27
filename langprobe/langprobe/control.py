@@ -8,9 +8,9 @@ shape evolves and forcing a generated client would slow that down.
 
 Configuration env vars:
 
-  TRACEBILITY_API_URL → control-plane API base URL
-  TRACEBILITY_SESSION → session cookie value (for cookie-auth)
-  TRACEBILITY_API_KEY → workspace API key (for header auth)
+  LANGPROBE_API_URL → control-plane API base URL
+  LANGPROBE_SESSION → session cookie value (for cookie-auth)
+  LANGPROBE_API_KEY → workspace API key (for header auth)
 
 Either auth mechanism is accepted. The control-plane API expects
 session cookies for browser-driven calls and workspace API keys
@@ -320,7 +320,7 @@ class _Playground(_Surface):
 
 
 class ControlClient:
-    """Read + write client for the tracebility control-plane API."""
+    """Read + write client for the langprobe control-plane API."""
 
     def __init__(
         self,
@@ -333,10 +333,10 @@ class ControlClient:
     ) -> None:
         url = (
             api_url
-            or env_first("TRACEBILITY_API_URL")
+            or env_first("LANGPROBE_API_URL")
             or "http://localhost:7081"
         )
-        key = api_key or env_first("TRACEBILITY_API_KEY")
+        key = api_key or env_first("LANGPROBE_API_KEY")
         self._http = HTTP(
             base_url=url, api_key=key, timeout=timeout, client=http_client
         )

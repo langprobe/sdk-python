@@ -33,7 +33,7 @@ from .client import Client
 F = TypeVar("F", bound=Callable[..., Any])
 
 _PARENT_RUN_ID: contextvars.ContextVar[str | None] = contextvars.ContextVar(
-    "tracebility_parent_run_id", default=None
+    "langprobe_parent_run_id", default=None
 )
 
 
@@ -82,7 +82,7 @@ def traceable(
     tags: list[str] | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> Any:
-    """Decorator that turns a function call into a tracebility run.
+    """Decorator that turns a function call into a langprobe run.
 
     Use either::
 

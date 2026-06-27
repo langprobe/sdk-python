@@ -1,7 +1,7 @@
 """High-level ``trace`` decorator and ``span`` context manager.
 
 The common case: capture inputs/outputs of a function as one
-tracebility run + spans. The decorator builds a trace tree by
+langprobe run + spans. The decorator builds a trace tree by
 threading ``run_id`` / ``parent_span_id`` through a contextvar.
 
 This is purposely thin — production-grade buffering, batching, and
@@ -11,7 +11,7 @@ ingest-api do the heavy lifting.
 
 If you want LangSmith-shaped semantics (``@traceable``,
 ``Client.create_run`` / ``update_run``, ``parent_run_id``), use
-``tracebility-langsmith-shim``.
+``langprobe-langsmith-shim``.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ F = TypeVar("F", bound=Callable[..., Any])
 
 
 _CURRENT_RUN: contextvars.ContextVar["_RunCtx | None"] = contextvars.ContextVar(
-    "tracebility_native_run", default=None
+    "langprobe_native_run", default=None
 )
 
 

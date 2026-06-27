@@ -1,12 +1,12 @@
-"""``TracebilityClient`` — bundles ingest + control under one object.
+"""``LangprobeClient`` — bundles ingest + control under one object.
 
 Use this when you want both write and read access from the same
 process (typical for a backend service).
 
 Configuration:
 
-  TRACEBILITY_INGEST_URL / TRACEBILITY_INGEST_KEY  → write path
-  TRACEBILITY_API_URL    / TRACEBILITY_API_KEY     → read path
+  LANGPROBE_INGEST_URL / LANGPROBE_INGEST_KEY  → write path
+  LANGPROBE_API_URL    / LANGPROBE_API_KEY     → read path
 
 Constructor args override env. The two paths use different hosts
 in production (ingest on a public host with API-key auth, control on
@@ -25,7 +25,7 @@ from .control import ControlClient
 from .ingest import IngestClient
 
 
-class TracebilityClient:
+class LangprobeClient:
     def __init__(
         self,
         *,
@@ -73,7 +73,7 @@ class TracebilityClient:
         self.ingest.close()
         self.control.close()
 
-    def __enter__(self) -> "TracebilityClient":
+    def __enter__(self) -> "LangprobeClient":
         return self
 
     def __exit__(self, *exc: object) -> None:
