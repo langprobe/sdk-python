@@ -43,7 +43,7 @@ class HTTP:
         api_key: str | None,
         timeout: float = 10.0,
         client: httpx.Client | None = None,
-        user_agent: str = "langprobe-py/0.0.1",
+        user_agent: str = "langprobe-py/0.1.0",
     ) -> None:
         self._base_url = normalize_host(base_url)
         self._api_key = api_key

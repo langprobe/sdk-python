@@ -87,7 +87,7 @@ class IngestClient:
             "runs": [_normalize_dict(run)],
             "spans": [],
             "sdk": "langprobe-py",
-            "sdk_version": "0.0.1",
+            "sdk_version": "0.1.0",
             "schema_version": 1,
         }
         return self._http.post("/v1/runs", batch)

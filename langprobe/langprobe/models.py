@@ -80,5 +80,5 @@ class IngestBatch:
     runs: list[IngestRun] = field(default_factory=list)
     spans: list[IngestSpan] = field(default_factory=list)
     sdk: str = "langprobe-py"
-    sdk_version: str = "0.0.1"
+    sdk_version: str = "0.1.0"
     schema_version: int = 1

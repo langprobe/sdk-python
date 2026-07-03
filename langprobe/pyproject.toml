@@ -1,6 +1,6 @@
 [project]
 name = "langprobe"
-version = "0.0.1"
+version = "0.1.0"
 description = "Native Python SDK for langprobe — write traces, read runs/datasets/prompts/evals from the control-plane API."
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
@@ -15,6 +15,31 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "ruff>=0.4",
+]
+
+# OTel exporter + SDK — required by langprobe.init(). Kept optional so the
+# base install stays httpx-only for @trace / IngestClient callers.
+otel = [
+    "opentelemetry-sdk>=1.27",
+    "opentelemetry-exporter-otlp-proto-http>=1.27",
+    "opentelemetry-api>=1.27",
+]
+
+# Per-framework breadth-tier extras — each just pulls the OpenInference
+# instrumentor named in langprobe/_instrumentations.py.
+openai = ["openinference-instrumentation-openai"]
+anthropic = ["openinference-instrumentation-anthropic"]
+crewai = ["openinference-instrumentation-crewai"]
+dspy = ["openinference-instrumentation-dspy"]
+pydantic-ai = ["openinference-instrumentation-pydantic-ai"]
+openai-agents = ["openinference-instrumentation-openai-agents"]
+llama-index = ["openinference-instrumentation-llama-index"]
+litellm = ["openinference-instrumentation-litellm"]
+
+# Convenience aggregate: the OTel exporter + the five breadth frameworks the
+# examples/CI exercise.
+all = [
+    "langprobe[otel,crewai,dspy,pydantic-ai,openai-agents,llama-index]",
 ]
 
 [build-system]
