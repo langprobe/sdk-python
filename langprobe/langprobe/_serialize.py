@@ -38,11 +38,7 @@ def _normalize(value: Any) -> Any:
 def _strip_nones(obj: Any) -> Any:
     """Drop keys whose value is None — keeps the wire payload tight."""
     if isinstance(obj, dict):
-        return {
-            k: _strip_nones(v)
-            for k, v in obj.items()
-            if v is not None
-        }
+        return {k: _strip_nones(v) for k, v in obj.items() if v is not None}
     if isinstance(obj, list):
         return [_strip_nones(v) for v in obj]
     return obj

@@ -88,10 +88,7 @@ class _Runs(_Surface):
 class _Threads(_Surface):
     def list(self) -> list[dict[str, Any]]:
         return list(
-            self._http.get(
-                "/v1/threads", params={"project_id": self._project_id}
-            )
-            or []
+            self._http.get("/v1/threads", params={"project_id": self._project_id}) or []
         )
 
     def get(self, session_id: str) -> dict[str, Any]:
@@ -104,9 +101,7 @@ class _Threads(_Surface):
 class _Datasets(_Surface):
     def list(self) -> list[dict[str, Any]]:
         return list(
-            self._http.get(
-                "/v1/datasets", params={"project_id": self._project_id}
-            )
+            self._http.get("/v1/datasets", params={"project_id": self._project_id})
             or []
         )
 
@@ -148,10 +143,7 @@ class _Datasets(_Surface):
 class _Prompts(_Surface):
     def list(self) -> list[dict[str, Any]]:
         return list(
-            self._http.get(
-                "/v1/prompts", params={"project_id": self._project_id}
-            )
-            or []
+            self._http.get("/v1/prompts", params={"project_id": self._project_id}) or []
         )
 
     def get(self, prompt_id: UUID | str) -> dict[str, Any]:
@@ -186,9 +178,7 @@ class _Prompts(_Surface):
 class _Evals(_Surface):
     def list(self) -> list[dict[str, Any]]:
         return list(
-            self._http.get(
-                "/v1/eval-runs", params={"project_id": self._project_id}
-            )
+            self._http.get("/v1/eval-runs", params={"project_id": self._project_id})
             or []
         )
 
@@ -196,9 +186,7 @@ class _Evals(_Surface):
         return self._http.get(f"/v1/eval-runs/{run_id}")
 
     def scores(self, run_id: UUID | str, *, limit: int = 200) -> list[dict[str, Any]]:
-        data = self._http.get(
-            f"/v1/eval-runs/{run_id}/scores", params={"limit": limit}
-        )
+        data = self._http.get(f"/v1/eval-runs/{run_id}/scores", params={"limit": limit})
         return list((data or {}).get("scores") or [])
 
     def create(
@@ -227,9 +215,7 @@ class _Evals(_Surface):
 class _Poll(_Surface):
     def list(self) -> list[dict[str, Any]]:
         return list(
-            self._http.get(
-                "/v1/poll-runs", params={"project_id": self._project_id}
-            )
+            self._http.get("/v1/poll-runs", params={"project_id": self._project_id})
             or []
         )
 
@@ -237,9 +223,7 @@ class _Poll(_Surface):
         return self._http.get(f"/v1/poll-runs/{poll_id}")
 
     def items(self, poll_id: UUID | str, *, limit: int = 500) -> list[dict[str, Any]]:
-        data = self._http.get(
-            f"/v1/poll-runs/{poll_id}/items", params={"limit": limit}
-        )
+        data = self._http.get(f"/v1/poll-runs/{poll_id}/items", params={"limit": limit})
         return list((data or {}).get("items") or [])
 
     def create(
@@ -264,9 +248,7 @@ class _Poll(_Surface):
 class _Comparisons(_Surface):
     def list(self) -> list[dict[str, Any]]:
         return list(
-            self._http.get(
-                "/v1/comparisons", params={"project_id": self._project_id}
-            )
+            self._http.get("/v1/comparisons", params={"project_id": self._project_id})
             or []
         )
 
@@ -331,11 +313,7 @@ class ControlClient:
         timeout: float = 10.0,
         http_client: httpx.Client | None = None,
     ) -> None:
-        url = (
-            api_url
-            or env_first("LANGPROBE_API_URL")
-            or "http://localhost:7081"
-        )
+        url = api_url or env_first("LANGPROBE_API_URL") or "http://localhost:7081"
         key = api_key or env_first("LANGPROBE_API_KEY")
         self._http = HTTP(
             base_url=url, api_key=key, timeout=timeout, client=http_client
