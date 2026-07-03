@@ -88,12 +88,12 @@ class Client:
             or _env_first("LANGSMITH_ENDPOINT", "LANGCHAIN_ENDPOINT")
             or "http://localhost:7080"
         )
-        self._api_key = api_key or _env_first(
-            "LANGSMITH_API_KEY", "LANGCHAIN_API_KEY"
+        self._api_key = api_key or _env_first("LANGSMITH_API_KEY", "LANGCHAIN_API_KEY")
+        self._project_name = (
+            project_name
+            or _env_first("LANGSMITH_PROJECT", "LANGCHAIN_PROJECT")
+            or "default"
         )
-        self._project_name = project_name or _env_first(
-            "LANGSMITH_PROJECT", "LANGCHAIN_PROJECT"
-        ) or "default"
         self._timeout = timeout
         self._owned_client = sync_client is None
         self._http = sync_client or httpx.Client(

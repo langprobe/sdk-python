@@ -1,14 +1,14 @@
 [project]
 name = "langprobe-langchain"
-version = "0.0.1"
-description = "LangChain / LangGraph callback bridge for langprobe — emit traces from LangChain apps without a @traceable rewrite."
+version = "0.1.0"
+description = "DEPRECATED: use langprobe[langchain]. LangChain / LangGraph callback bridge for langprobe — emit traces from LangChain apps without a @traceable rewrite."
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 authors = [{ name = "langprobe contributors" }]
 keywords = ["llm", "observability", "tracing", "langchain", "langgraph", "langprobe"]
 
 dependencies = [
-    "langprobe>=0.0.1",
+    "langprobe>=0.1.0",
 ]
 
 [project.optional-dependencies]

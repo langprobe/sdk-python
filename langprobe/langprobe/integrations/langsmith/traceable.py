@@ -37,7 +37,9 @@ _PARENT_RUN_ID: contextvars.ContextVar[str | None] = contextvars.ContextVar(
 )
 
 
-def _build_inputs(func: Callable[..., Any], args: tuple, kwargs: dict) -> dict[str, Any]:
+def _build_inputs(
+    func: Callable[..., Any], args: tuple, kwargs: dict
+) -> dict[str, Any]:
     """Build the inputs dict from the call site.
 
     Matches LangSmith's convention: positional args are keyed by
@@ -189,13 +191,17 @@ def traceable(
         return sync_wrapper  # type: ignore[return-value]
 
     # Handle bare @traceable usage (no parens).
-    if len(args) == 1 and callable(args[0]) and not kwargs_supplied(
-        name=name,
-        run_type=run_type,
-        client=client,
-        project_name=project_name,
-        tags=tags,
-        metadata=metadata,
+    if (
+        len(args) == 1
+        and callable(args[0])
+        and not kwargs_supplied(
+            name=name,
+            run_type=run_type,
+            client=client,
+            project_name=project_name,
+            tags=tags,
+            metadata=metadata,
+        )
     ):
         return _decorate(args[0])
     return _decorate

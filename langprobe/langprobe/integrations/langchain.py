@@ -122,16 +122,36 @@ class LangprobeCallbackHandler:
     # LangChain dispatch surface
     # ------------------------------------------------------------------
 
-    def on_chain_start(self, serialized: dict[str, Any], inputs: Any, *, run_id: Any, parent_run_id: Any | None = None, **kwargs: Any) -> None:
-        self._start("chain", run_id, parent_run_id, _name(serialized, "chain"), inputs, kwargs)
+    def on_chain_start(
+        self,
+        serialized: dict[str, Any],
+        inputs: Any,
+        *,
+        run_id: Any,
+        parent_run_id: Any | None = None,
+        **kwargs: Any,
+    ) -> None:
+        self._start(
+            "chain", run_id, parent_run_id, _name(serialized, "chain"), inputs, kwargs
+        )
 
     def on_chain_end(self, outputs: Any, *, run_id: Any, **kwargs: Any) -> None:
         self._end(run_id, outputs)
 
-    def on_chain_error(self, error: BaseException, *, run_id: Any, **kwargs: Any) -> None:
+    def on_chain_error(
+        self, error: BaseException, *, run_id: Any, **kwargs: Any
+    ) -> None:
         self._error(run_id, error)
 
-    def on_llm_start(self, serialized: dict[str, Any], prompts: list[str], *, run_id: Any, parent_run_id: Any | None = None, **kwargs: Any) -> None:
+    def on_llm_start(
+        self,
+        serialized: dict[str, Any],
+        prompts: list[str],
+        *,
+        run_id: Any,
+        parent_run_id: Any | None = None,
+        **kwargs: Any,
+    ) -> None:
         node = self._start(
             "llm",
             run_id,
@@ -141,7 +161,7 @@ class LangprobeCallbackHandler:
             kwargs,
         )
         if node is not None:
-            params = (kwargs.get("invocation_params") or kwargs.get("metadata") or {})
+            params = kwargs.get("invocation_params") or kwargs.get("metadata") or {}
             if isinstance(params, dict):
                 model = params.get("model") or params.get("model_name")
                 if isinstance(model, str):
@@ -150,7 +170,15 @@ class LangprobeCallbackHandler:
                 if isinstance(temp, (int, float)):
                     node.temperature = float(temp)
 
-    def on_chat_model_start(self, serialized: dict[str, Any], messages: list[Any], *, run_id: Any, parent_run_id: Any | None = None, **kwargs: Any) -> None:
+    def on_chat_model_start(
+        self,
+        serialized: dict[str, Any],
+        messages: list[Any],
+        *,
+        run_id: Any,
+        parent_run_id: Any | None = None,
+        **kwargs: Any,
+    ) -> None:
         # LangChain has a separate path for chat models; treat it as an LLM.
         node = self._start(
             "llm",
@@ -161,7 +189,7 @@ class LangprobeCallbackHandler:
             kwargs,
         )
         if node is not None:
-            params = (kwargs.get("invocation_params") or kwargs.get("metadata") or {})
+            params = kwargs.get("invocation_params") or kwargs.get("metadata") or {}
             if isinstance(params, dict):
                 model = params.get("model") or params.get("model_name")
                 if isinstance(model, str):
@@ -176,7 +204,15 @@ class LangprobeCallbackHandler:
     def on_llm_error(self, error: BaseException, *, run_id: Any, **kwargs: Any) -> None:
         self._error(run_id, error)
 
-    def on_tool_start(self, serialized: dict[str, Any], input_str: str, *, run_id: Any, parent_run_id: Any | None = None, **kwargs: Any) -> None:
+    def on_tool_start(
+        self,
+        serialized: dict[str, Any],
+        input_str: str,
+        *,
+        run_id: Any,
+        parent_run_id: Any | None = None,
+        **kwargs: Any,
+    ) -> None:
         self._start(
             "tool",
             run_id,
@@ -189,10 +225,20 @@ class LangprobeCallbackHandler:
     def on_tool_end(self, output: Any, *, run_id: Any, **kwargs: Any) -> None:
         self._end(run_id, output)
 
-    def on_tool_error(self, error: BaseException, *, run_id: Any, **kwargs: Any) -> None:
+    def on_tool_error(
+        self, error: BaseException, *, run_id: Any, **kwargs: Any
+    ) -> None:
         self._error(run_id, error)
 
-    def on_retriever_start(self, serialized: dict[str, Any], query: str, *, run_id: Any, parent_run_id: Any | None = None, **kwargs: Any) -> None:
+    def on_retriever_start(
+        self,
+        serialized: dict[str, Any],
+        query: str,
+        *,
+        run_id: Any,
+        parent_run_id: Any | None = None,
+        **kwargs: Any,
+    ) -> None:
         self._start(
             "retriever",
             run_id,
@@ -205,7 +251,9 @@ class LangprobeCallbackHandler:
     def on_retriever_end(self, documents: Any, *, run_id: Any, **kwargs: Any) -> None:
         self._end(run_id, documents)
 
-    def on_retriever_error(self, error: BaseException, *, run_id: Any, **kwargs: Any) -> None:
+    def on_retriever_error(
+        self, error: BaseException, *, run_id: Any, **kwargs: Any
+    ) -> None:
         self._error(run_id, error)
 
     def on_agent_action(self, action: Any, *, run_id: Any, **kwargs: Any) -> None:
@@ -220,7 +268,12 @@ class LangprobeCallbackHandler:
             if node is None:
                 return
             existing = node.metadata.setdefault("agent_actions", [])
-            existing.append({"tool": getattr(action, "tool", None), "input": getattr(action, "tool_input", None)})
+            existing.append(
+                {
+                    "tool": getattr(action, "tool", None),
+                    "input": getattr(action, "tool_input", None),
+                }
+            )
 
     def on_agent_finish(self, finish: Any, *, run_id: Any, **kwargs: Any) -> None:
         # End-of-agent signal arrives separately from the chain end;
@@ -330,7 +383,9 @@ class LangprobeCallbackHandler:
     def _flush(self, tree: _Tree) -> None:
         root = tree.nodes.get(tree.root_id)
         if root is None:
-            log.warning("flush called with missing root", extra={"root_id": tree.root_id})
+            log.warning(
+                "flush called with missing root", extra={"root_id": tree.root_id}
+            )
             return
         spans: list[IngestSpan] = []
         for node in tree.nodes.values():

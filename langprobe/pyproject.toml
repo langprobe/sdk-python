@@ -36,6 +36,11 @@ openai-agents = ["openinference-instrumentation-openai-agents"]
 llama-index = ["openinference-instrumentation-llama-index"]
 litellm = ["openinference-instrumentation-litellm"]
 
+# First-party integrations, consolidated from the former standalone
+# langprobe-langchain / langprobe-langsmith distributions.
+langchain = ["langchain-core>=0.2"]
+langsmith = []  # httpx-only compat shim; no extra runtime dependency
+
 # Convenience aggregate: the OTel exporter + the five breadth frameworks the
 # examples/CI exercise.
 all = [
