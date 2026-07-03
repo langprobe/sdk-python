@@ -120,6 +120,68 @@ def _identity_processor() -> Any:
     return _IdentityStampProcessor()
 
 
+def _wrap_exporter(inner: Any, mask: Any, filter_rootless_http: bool) -> Any:
+    """Wrap the OTLP exporter so masking + rootless-HTTP filtering run on the
+    final export batch — the one place guaranteed to see the bytes for BOTH
+    tiers. ``ReadableSpan`` is read-only, so masking proxies each span with a
+    masked attribute view rather than mutating it.
+    """
+    from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
+
+    from . import mask as mask_mod
+
+    class _MaskedSpan:
+        def __init__(self, span: Any, attributes: dict[str, Any]) -> None:
+            self._span = span
+            self._attributes = attributes
+
+        @property
+        def attributes(self) -> dict[str, Any]:
+            return self._attributes
+
+        def __getattr__(self, name: str) -> Any:
+            return getattr(self._span, name)
+
+    class _Wrapping(SpanExporter):
+        def __init__(self, inner: Any) -> None:
+            self._inner = inner
+
+        def shutdown(self) -> None:
+            self._inner.shutdown()
+
+        def force_flush(self, timeout_millis: int = 30_000) -> bool:
+            return self._inner.force_flush(timeout_millis)
+
+    class _FilterExporter(_Wrapping):
+        def export(self, spans: Any) -> Any:
+            kept = [s for s in spans if not mask_mod.is_rootless_http_span(s)]
+            if not kept:
+                return SpanExportResult.SUCCESS
+            return self._inner.export(kept)
+
+    class _MaskExporter(_Wrapping):
+        def __init__(self, inner: Any, hook: Any) -> None:
+            super().__init__(inner)
+            self._hook = hook
+
+        def export(self, spans: Any) -> Any:
+            masked = [
+                _MaskedSpan(
+                    s, {k: self._hook(k, v) for k, v in (s.attributes or {}).items()}
+                )
+                for s in spans
+            ]
+            return self._inner.export(masked)
+
+    exporter = inner
+    if filter_rootless_http:
+        exporter = _FilterExporter(exporter)
+    hook = mask_mod.normalize_mask(mask)
+    if hook is not None:
+        exporter = _MaskExporter(exporter, hook)
+    return exporter
+
+
 def init(
     *,
     api_key: str | None = None,
@@ -130,14 +192,19 @@ def init(
     resource_attributes: dict[str, str] | None = None,
     processor: str = "batch",
     mask: Any | None = None,
+    filter_rootless_http: bool = True,
+    max_attributes: int = 512,
     set_global: bool = True,
 ) -> "TracerProvider":
     """Wire OTel + OpenInference and start exporting to ``/v1/traces``.
 
     ``processor="batch"`` (prod) buffers spans; ``processor="simple"`` exports
     synchronously — use it in short-lived scripts/examples so spans flush
-    before the process exits. Returns the provider so advanced callers can add
-    processors; a module-global reference powers ``shutdown()``.
+    before the process exits. ``mask`` (B3) masks attribute values before they
+    leave the process; ``filter_rootless_http`` drops junk parentless HTTP
+    spans; ``max_attributes`` raises OTel's 128/span cap so rich LLM spans are
+    not silently truncated. Returns the provider; a module-global reference
+    powers ``shutdown()``.
     """
     global _PROVIDER
 
@@ -147,13 +214,14 @@ def init(
 
     try:
         from opentelemetry.sdk.resources import Resource
-        from opentelemetry.sdk.trace import TracerProvider
+        from opentelemetry.sdk.trace import SpanLimits, TracerProvider
         from opentelemetry.sdk.trace.export import (
             BatchSpanProcessor,
             SimpleSpanProcessor,
         )
 
         exporter = _build_exporter(traces_url, auth_headers)
+        exporter = _wrap_exporter(exporter, mask, filter_rootless_http)
     except ModuleNotFoundError as exc:
         raise LangprobeError(
             'langprobe.init(...) needs the OTel exporter: pip install "langprobe[otel]"'
@@ -165,7 +233,9 @@ def init(
             **(resource_attributes or {}),
         }
     )
-    provider = TracerProvider(resource=resource)
+    provider = TracerProvider(
+        resource=resource, span_limits=SpanLimits(max_attributes=max_attributes)
+    )
 
     # Always on: stamps identify() identity onto root spans (cheap no-op when
     # no identity is set). Registered before the exporter so the stamp is in
