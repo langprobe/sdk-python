@@ -4,6 +4,20 @@ Companion to [`otel-native-sdk-v2.md`](./otel-native-sdk-v2.md). The spec is
 the contract; this is the execution order, the file-level task breakdown, and
 the gates. Grounded against the current code on `main` (verified 2026-07-02).
 
+## Status (as built)
+
+Delivered on branch `feat/b1-init-otel` — **B1, A4c, A2, B3, and package
+consolidation are implemented** (41 tests, `ruff` clean on 3.14; CI matrix
+targets 3.10–3.13). Remaining:
+
+- **B4** — intentionally NOT built. Gated on monorepo PR #15: its
+  `content_hash` must be ported, not invented. Blocked until that format
+  merges + a cross-repo contract test pins it.
+- **B2** — intentionally NOT built. Demand-gated; build when a partner asks.
+- **A2 cassettes** — the offline harness + one synthetic-trace test ship; the
+  five per-framework cassette tests need recording against live provider keys
+  (can't be done without keys). Flagged in `examples/README.md`.
+
 ## Ground truth (verified against the repo)
 
 - `langprobe/pyproject.toml` — v0.0.1, single dep `httpx>=0.25`, `dev` extra
