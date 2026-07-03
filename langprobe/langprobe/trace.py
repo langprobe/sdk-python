@@ -24,10 +24,25 @@ from datetime import datetime, timezone
 from typing import Any, Callable, TypeVar
 from uuid import uuid4
 
+from .identity import current_identity
 from .ingest import IngestClient
 from .models import IngestRun, IngestSpan
 
 F = TypeVar("F", bound=Callable[..., Any])
+
+
+def _stamp_identity(run: IngestRun) -> IngestRun:
+    """Populate a root run's identity from the active ``identify()`` scope."""
+    ident = current_identity()
+    if ident is None:
+        return run
+    if ident.session_id is not None:
+        run.session_id = ident.session_id
+    if ident.end_user_id is not None:
+        run.end_user_id = ident.end_user_id
+    if ident.end_user_metadata is not None:
+        run.end_user_metadata = ident.end_user_metadata
+    return run
 
 
 _CURRENT_RUN: contextvars.ContextVar["_RunCtx | None"] = contextvars.ContextVar(
@@ -110,7 +125,7 @@ def trace(
                     metadata=metadata or {},
                     spans=list(ctx.spans),
                 )
-                ingest.submit_run(run)
+                ingest.submit_run(_stamp_identity(run))
                 return result
             except Exception as exc:  # noqa: BLE001
                 end = datetime.now(timezone.utc)
@@ -129,7 +144,7 @@ def trace(
                     error_message=str(exc),
                     spans=list(ctx.spans),
                 )
-                ingest.submit_run(run)
+                ingest.submit_run(_stamp_identity(run))
                 raise
             finally:
                 _CURRENT_RUN.reset(token)
@@ -146,38 +161,42 @@ def trace(
                 result = await func(*call_args, **call_kwargs)
                 end = datetime.now(timezone.utc)
                 ingest.submit_run(
-                    IngestRun(
-                        run_id=run_id,
-                        name=run_name,
-                        kind=kind,
-                        status="ok",
-                        start_time=start,
-                        end_time=end,
-                        inputs=_serialize(inputs),
-                        outputs=_serialize(_outputs(result)),
-                        tags=tags or [],
-                        metadata=metadata or {},
-                        spans=list(ctx.spans),
+                    _stamp_identity(
+                        IngestRun(
+                            run_id=run_id,
+                            name=run_name,
+                            kind=kind,
+                            status="ok",
+                            start_time=start,
+                            end_time=end,
+                            inputs=_serialize(inputs),
+                            outputs=_serialize(_outputs(result)),
+                            tags=tags or [],
+                            metadata=metadata or {},
+                            spans=list(ctx.spans),
+                        )
                     )
                 )
                 return result
             except Exception as exc:  # noqa: BLE001
                 end = datetime.now(timezone.utc)
                 ingest.submit_run(
-                    IngestRun(
-                        run_id=run_id,
-                        name=run_name,
-                        kind=kind,
-                        status="error",
-                        start_time=start,
-                        end_time=end,
-                        inputs=_serialize(inputs),
-                        outputs=None,
-                        tags=tags or [],
-                        metadata=metadata or {},
-                        error_kind=type(exc).__name__,
-                        error_message=str(exc),
-                        spans=list(ctx.spans),
+                    _stamp_identity(
+                        IngestRun(
+                            run_id=run_id,
+                            name=run_name,
+                            kind=kind,
+                            status="error",
+                            start_time=start,
+                            end_time=end,
+                            inputs=_serialize(inputs),
+                            outputs=None,
+                            tags=tags or [],
+                            metadata=metadata or {},
+                            error_kind=type(exc).__name__,
+                            error_message=str(exc),
+                            spans=list(ctx.spans),
+                        )
                     )
                 )
                 raise
@@ -233,7 +252,9 @@ class span:  # noqa: N801 — context manager API style
     def __enter__(self) -> "span":
         return self
 
-    def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, _tb: Any) -> None:
+    def __exit__(
+        self, exc_type: type[BaseException] | None, exc: BaseException | None, _tb: Any
+    ) -> None:
         self._end = datetime.now(timezone.utc)
         ctx = _CURRENT_RUN.get()
         if ctx is None:

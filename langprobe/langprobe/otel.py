@@ -85,6 +85,41 @@ def _build_exporter(traces_url: str, headers: dict[str, str]) -> Any:
     return OTLPSpanExporter(endpoint=traces_url, headers=headers)
 
 
+def _identity_processor() -> Any:
+    """A ``SpanProcessor`` that stamps the current ``identify()`` identity onto
+    the trace **root span** using the keys the server reads. No-op when no
+    identity is active or when the span has a parent (children are not stamped).
+    """
+    from opentelemetry.sdk.trace import SpanProcessor
+
+    from . import identity as _identity
+
+    class _IdentityStampProcessor(SpanProcessor):
+        def on_start(self, span: Any, parent_context: Any = None) -> None:
+            if span.parent is not None:
+                return
+            ident = _identity.current_identity()
+            if ident is None:
+                return
+            if ident.end_user_id is not None:
+                span.set_attribute(_identity.ATTR_END_USER_ID, ident.end_user_id)
+            if ident.session_id is not None:
+                span.set_attribute(_identity.ATTR_SESSION_ID, ident.session_id)
+            for key, value in _identity.flatten_metadata(ident.end_user_metadata):
+                span.set_attribute(key, value)
+
+        def on_end(self, span: Any) -> None:  # noqa: D102 - stamping is on_start
+            pass
+
+        def shutdown(self) -> None:  # noqa: D102
+            pass
+
+        def force_flush(self, timeout_millis: int = 30_000) -> bool:  # noqa: D102
+            return True
+
+    return _IdentityStampProcessor()
+
+
 def init(
     *,
     api_key: str | None = None,
@@ -131,6 +166,11 @@ def init(
         }
     )
     provider = TracerProvider(resource=resource)
+
+    # Always on: stamps identify() identity onto root spans (cheap no-op when
+    # no identity is set). Registered before the exporter so the stamp is in
+    # place by the time the span ends.
+    provider.add_span_processor(_identity_processor())
 
     processor_cls = SimpleSpanProcessor if processor == "simple" else BatchSpanProcessor
     provider.add_span_processor(processor_cls(exporter))

@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any
 
 from .client import LangprobeClient
 from .errors import LangprobeError, LangprobeHTTPError
+from .identity import identify
 from .ingest import IngestClient
 from .models import IngestSpan, IngestRun, IngestBatch
 from .trace import trace, span
@@ -34,6 +35,7 @@ __all__ = [
     "IngestBatch",
     "trace",
     "span",
+    "identify",
     "init",
     "shutdown",
 ]
