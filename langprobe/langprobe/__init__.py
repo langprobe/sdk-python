@@ -20,6 +20,7 @@ from .errors import LangprobeError, LangprobeHTTPError
 from .identity import identify
 from .ingest import IngestClient
 from .models import IngestSpan, IngestRun, IngestBatch
+from .prompts import Prompt, PromptClient
 from .trace import trace, span
 from .wrap import wrap_anthropic, wrap_litellm, wrap_openai
 
@@ -34,6 +35,8 @@ __all__ = [
     "IngestRun",
     "IngestSpan",
     "IngestBatch",
+    "Prompt",
+    "PromptClient",
     "trace",
     "span",
     "identify",
