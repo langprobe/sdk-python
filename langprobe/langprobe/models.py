@@ -37,6 +37,8 @@ class IngestSpan:
     temperature: float | None = None
     inputs: str | None = None
     outputs: str | None = None
+    inputs_obj_ref: str | None = None
+    outputs_obj_ref: str | None = None
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     total_tokens: int | None = None
@@ -60,6 +62,8 @@ class IngestRun:
     end_time: datetime | None = None
     inputs: str | None = None
     outputs: str | None = None
+    inputs_obj_ref: str | None = None
+    outputs_obj_ref: str | None = None
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     total_tokens: int | None = None
