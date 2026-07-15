@@ -21,6 +21,7 @@ from .identity import identify
 from .ingest import IngestClient
 from .models import IngestSpan, IngestRun, IngestBatch
 from .trace import trace, span
+from .wrap import wrap_anthropic, wrap_litellm, wrap_openai
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .otel import init, shutdown
@@ -36,6 +37,9 @@ __all__ = [
     "trace",
     "span",
     "identify",
+    "wrap_openai",
+    "wrap_anthropic",
+    "wrap_litellm",
     "init",
     "shutdown",
 ]
