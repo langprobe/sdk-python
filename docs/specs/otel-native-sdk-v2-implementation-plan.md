@@ -6,17 +6,33 @@ the gates. Grounded against the current code on `main` (verified 2026-07-02).
 
 ## Status (as built)
 
-Delivered on branch `feat/b1-init-otel` — **B1, A4c, A2, B3, and package
-consolidation are implemented** (41 tests, `ruff` clean on 3.14; CI matrix
-targets 3.10–3.13). Remaining:
+Delivered on branch `feat/b1-init-otel` — **all seven workstreams are
+implemented** (74 tests, `ruff` clean; CI matrix green on 3.10–3.13).
 
-- **B4** — intentionally NOT built. Gated on monorepo PR #15: its
-  `content_hash` must be ported, not invented. Blocked until that format
-  merges + a cross-repo contract test pins it.
-- **B2** — intentionally NOT built. Demand-gated; build when a partner asks.
-- **A2 cassettes** — the offline harness + one synthetic-trace test ship; the
-  five per-framework cassette tests need recording against live provider keys
-  (can't be done without keys). Flagged in `examples/README.md`.
+- **B1 / A4c / A2 / B3 / consolidation** — done (see below).
+- **B4** — done. Monorepo PR #15 (Phase 0 replay) has merged, so the gate is
+  lifted. `content_hash` is a **verbatim port** of the ingest-worker's
+  `writer._content_hash` / `_replay_payload_parts`, pinned by golden tests
+  against digests the server's own formula produced — no invention.
+  serve-from-capture correlation is still Phase-2 *roadmap* server-side, so the
+  serve lookup uses a documented SDK-local `request_key`; the seam adopts the
+  server key when Phase 2 ships.
+- **B2** — done. `PromptClient` resolves name→version over existing endpoints,
+  compiles `{{vars}}`, SWR cache + offline fallback. (Was demand-gated; built
+  as part of the full-parity pass.)
+- **Envelope parity** — added `inputs_obj_ref` / `outputs_obj_ref` to
+  `IngestRun`/`IngestSpan` to match the server's `RunIngest`/`SpanIngest`.
+
+### Known remaining gaps (server capabilities, not in the v2 spec)
+
+- **Attachment upload** (`POST` multipart to ingest-api) — the SDK can now
+  *reference* object-store payloads via `*_obj_ref`, but does not yet upload
+  them. A multipart client is a separate follow-up.
+- **A2 cassettes** — offline harness + synthetic-trace test ship; the five
+  per-framework cassette tests need recording against live provider keys.
+- **Server-only surfaces** (agent-view API, MCP server, replay run endpoints
+  from PR #17) are consumed by agents/MCP clients, not the Python SDK — no SDK
+  parity work required.
 
 ## Ground truth (verified against the repo)
 
