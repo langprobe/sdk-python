@@ -12,9 +12,8 @@ Configuration env vars:
 
 from __future__ import annotations
 
-import json as _json
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any, Mapping
 
 import httpx
@@ -46,9 +45,7 @@ class IngestClient:
             or env_first("LANGPROBE_INGEST_URL", "LANGSMITH_ENDPOINT")
             or "http://localhost:7080"
         )
-        key = api_key or env_first(
-            "LANGPROBE_INGEST_KEY", "LANGSMITH_API_KEY"
-        )
+        key = api_key or env_first("LANGPROBE_INGEST_KEY", "LANGSMITH_API_KEY")
         self._http = HTTP(
             base_url=url, api_key=key, timeout=timeout, client=http_client
         )
@@ -87,7 +84,7 @@ class IngestClient:
             "runs": [_normalize_dict(run)],
             "spans": [],
             "sdk": "langprobe-py",
-            "sdk_version": "0.0.1",
+            "sdk_version": "0.1.0",
             "schema_version": 1,
         }
         return self._http.post("/v1/runs", batch)
@@ -114,10 +111,7 @@ def _normalize_dict(d: Mapping[str, Any]) -> dict[str, Any]:
         elif isinstance(v, dict):
             out[k] = _normalize_dict(v)
         elif isinstance(v, list):
-            out[k] = [
-                _normalize_dict(x) if isinstance(x, dict) else x
-                for x in v
-            ]
+            out[k] = [_normalize_dict(x) if isinstance(x, dict) else x for x in v]
         else:
             out[k] = v
     return out

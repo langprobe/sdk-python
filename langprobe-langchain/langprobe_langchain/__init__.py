@@ -1,19 +1,25 @@
-"""LangChain / LangGraph → langprobe callback bridge.
+"""DEPRECATED — use ``langprobe.integrations.langchain``.
 
-Drop ``LangprobeCallbackHandler`` into a LangChain runnable and
-every ``on_*`` event becomes a langprobe run + span. Works with
-LangGraph too — LangGraph nodes emit the same callback events.
+The LangChain / LangGraph callback bridge now lives in the ``langprobe``
+distribution:
 
-  from langprobe_langchain import LangprobeCallbackHandler
-  handler = LangprobeCallbackHandler(project_id="prj_...")
-  result = chain.invoke({"input": "hello"}, config={"callbacks": [handler]})
+    pip install "langprobe[langchain]"
+    from langprobe.integrations.langchain import LangprobeCallbackHandler
 
-We import LangChain lazily — this package depends on `langprobe`
-(the native SDK), not on `langchain-core`. Pin LangChain in your
-own project; we duck-type against ``BaseCallbackHandler``.
+This standalone package re-exports it for one deprecation cycle so existing
+installs keep working.
 """
 
-from .handler import LangprobeCallbackHandler
+import warnings
+
+from langprobe.integrations.langchain import LangprobeCallbackHandler
+
+warnings.warn(
+    "langprobe_langchain is deprecated; import from "
+    'langprobe.integrations.langchain instead (pip install "langprobe[langchain]").',
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 __all__ = ["LangprobeCallbackHandler"]
-__version__ = "0.0.1"
+__version__ = "0.1.0"

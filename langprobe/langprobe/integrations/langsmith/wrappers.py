@@ -32,7 +32,6 @@ without anthropic / openai as transitive deps.
 
 from __future__ import annotations
 
-import inspect
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Callable, TypeVar
@@ -94,9 +93,7 @@ class _Proxy:
         if prefix_paths:
             child_target = getattr(target, name)
             # Build a SubPath proxy keyed by the partial path so far.
-            return _SubPath(
-                child_target, self.__dict__["_client"], (name,), self
-            )
+            return _SubPath(child_target, self.__dict__["_client"], (name,), self)
         return getattr(target, name)
 
 
@@ -215,9 +212,7 @@ def _summarize_openai_response(result: Any) -> dict[str, Any]:
         "prompt_tokens": usage.get("prompt_tokens"),
         "completion_tokens": usage.get("completion_tokens"),
         "total_tokens": usage.get("total_tokens"),
-        "finish_reason": (
-            (choices[0] or {}).get("finish_reason") if choices else None
-        ),
+        "finish_reason": ((choices[0] or {}).get("finish_reason") if choices else None),
     }
 
 
@@ -322,8 +317,7 @@ def _summarize_anthropic_response(result: Any) -> dict[str, Any]:
         "prompt_tokens": usage.get("input_tokens"),
         "completion_tokens": usage.get("output_tokens"),
         "total_tokens": (
-            (usage.get("input_tokens") or 0)
-            + (usage.get("output_tokens") or 0)
+            (usage.get("input_tokens") or 0) + (usage.get("output_tokens") or 0)
             if usage
             else None
         ),

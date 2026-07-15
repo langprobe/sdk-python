@@ -37,6 +37,8 @@ class IngestSpan:
     temperature: float | None = None
     inputs: str | None = None
     outputs: str | None = None
+    inputs_obj_ref: str | None = None
+    outputs_obj_ref: str | None = None
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     total_tokens: int | None = None
@@ -60,12 +62,16 @@ class IngestRun:
     end_time: datetime | None = None
     inputs: str | None = None
     outputs: str | None = None
+    inputs_obj_ref: str | None = None
+    outputs_obj_ref: str | None = None
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     total_tokens: int | None = None
     cost_usd: float | None = None
     session_id: str | None = None
     user_id: str | None = None
+    end_user_id: str | None = None
+    end_user_metadata: dict[str, Any] | None = None
     tags: list[str] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
     error_kind: str | None = None
@@ -80,5 +86,5 @@ class IngestBatch:
     runs: list[IngestRun] = field(default_factory=list)
     spans: list[IngestSpan] = field(default_factory=list)
     sdk: str = "langprobe-py"
-    sdk_version: str = "0.0.1"
+    sdk_version: str = "0.1.0"
     schema_version: int = 1

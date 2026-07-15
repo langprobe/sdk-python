@@ -1,14 +1,14 @@
 [project]
 name = "langprobe-langsmith"
-version = "0.0.1"
-description = "Drop-in compat shim that lets LangSmith-style code (Client + traceable) post to a langprobe ingest host. Nominative fair use only; not affiliated with LangChain Inc."
+version = "0.1.0"
+description = "DEPRECATED: use langprobe[langsmith]. Drop-in compat shim that lets LangSmith-style code (Client + traceable) post to a langprobe ingest host. Nominative fair use only; not affiliated with LangChain Inc."
 license = { text = "Apache-2.0" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [{ name = "langprobe contributors" }]
 keywords = ["llm", "observability", "tracing", "langsmith", "compat"]
 
 dependencies = [
-    "httpx>=0.25",
+    "langprobe>=0.1.0",
 ]
 
 [project.optional-dependencies]
